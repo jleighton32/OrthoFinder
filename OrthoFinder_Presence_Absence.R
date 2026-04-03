@@ -72,15 +72,15 @@ fanc_lookup <- tribble(
   "FANCE", "ENSP00000229769.2",
   "FANCF", "ENSP00000330875.3",
   "FANCG", "ENSP00000367910.4",
-  "FAAP100/ FANCY", "ENSP00000333283.8",
+  "FAAP100/FANCY", "ENSP00000333283.8",
   "FANCL", "ENSP00000233741.5",
   "FANCM", "ENSP00000267430.5",
   "UBE2T/FANCT", "ENSP00000494957.1",
   "FANCD2", "ENSP00000502379.1",
   "FANCI", "ENSP00000310842.8",
-  "FANCD1/ BRCA2", "ENSP00000369497.3",
-  "FANCJ", "ENSP00000259008.2",
-  "FANCN", "ENSP00000261584.4",
+  "BRCA2/FANCD1", "ENSP00000369497.3",
+  "BRIP1/FANCJ", "ENSP00000259008.2",
+  "PALB2/FANCN", "ENSP00000261584.4",
   "RAD51C/FANCO", "ENSP00000336701.4",
   "SLX4/FANCP", "ENSP00000294008.3",
   "ERCC4/FANCQ", "ENSP00000310520.7",
@@ -114,6 +114,34 @@ name_map <- c(
   "Hvulgaris" = "Hydra vulgaris"
 )
 
+# -------------------------------
+# Preview first protein before export
+# -------------------------------
+protein <- fanc_lookup$FANC[1]
+ensembl <- fanc_lookup$ENSEMBL_ID[1]
+
+pa_row <- fa_df %>%
+  filter(`ENSEMBL ID` == ensembl)
+
+species_data <- pa_row[, !(colnames(pa_row) %in% c("Orthogroup", "ENSEMBL ID", "Total"))]
+
+species_vector <- as.numeric(species_data)
+names(species_vector) <- colnames(species_data)
+names(species_vector) <- name_map[names(species_vector)]
+
+species_vector <- species_vector[tree$tip.label]
+
+tip_colors <- ifelse(species_vector == 1, "#1F4ED8", "#f16623")
+
+par(mar = c(5, 4, 7, 2))
+
+plot(tree,
+     tip.color = tip_colors,
+     cex = 1,
+     edge.width = 1.5,
+     main = paste0(protein, " (Preview)"))
+
+
 # -------- LOOP THROUGH PROTEINS --------
 for(i in 1:nrow(fanc_lookup)) {
   
@@ -131,8 +159,8 @@ for(i in 1:nrow(fanc_lookup)) {
   
   species_vector <- species_vector[tree$tip.label]
   
-  # Darker green + red
-  tip_colors <- ifelse(species_vector == 1, "#006400", "red")
+  # Darker blue + orange
+  tip_colors <- ifelse(species_vector == 1, "#1F4ED8", "#f16623")
   
   # Clean file name
   safe_name <- gsub("/", "_", protein)
@@ -152,13 +180,6 @@ for(i in 1:nrow(fanc_lookup)) {
        edge.width = 1.5,
        main = protein)
   
-  legend("topleft",
-         inset = c(0.02, 0.02),   # small inward shift
-         legend = c("Present", "Absent"),
-         col = c("#006400", "red"),
-         pch = 19,
-         bty = "n",
-         pt.cex = 1.5)
   
   dev.off()
 }
